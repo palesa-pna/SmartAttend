@@ -1,3 +1,182 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartAttend | Attendance Register Demo</title><style>
-:root{font-family:system-ui,Arial,sans-serif;background:#f2f6fb;color:#152a47}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}.brand{font-size:1.6rem;font-weight:800;color:#1455a1}.sub{color:#60738d;font-size:.9rem}.card{background:white;border-radius:16px;padding:22px;box-shadow:0 4px 18px #183d6a14;margin-bottom:18px}h2{margin-top:0}input,select,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #a9bbd1}input,select{width:100%;margin:5px 0 14px}button{background:#1455a1;color:white;border:0;cursor:pointer}button:hover{background:#0b3e7c}button.secondary{background:#e6eff9;color:#174578}button.danger{background:#a92c38}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #65a7ec}label{font-weight:600}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#edf5ff;padding:15px;border-radius:12px}.stat strong{font-size:1.7rem;display:block}.code{font-size:2rem;letter-spacing:.15em;font-weight:800;text-align:center;padding:18px;border:2px dashed #7aa4d7;border-radius:12px;background:#f3f8ff}.muted{color:#60738d}.error{background:#ffe8e9;color:#92252d;padding:12px;border-radius:8px}.success{background:#e4f8ec;color:#14653b;padding:12px;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{text-align:left;border-bottom:1px solid #e4eaf1;padding:10px} .scroll{overflow-x:auto}.pill{display:inline-block;padding:4px 8px;background:#e4f4e9;color:#146b3b;border-radius:30px}.tabs{display:flex;gap:8px;margin-bottom:18px}.tabs button{flex:1}.small{font-size:.84rem}.hide{display:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row button{margin-bottom:10px}@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}main{padding:12px}.card{padding:16px}.code{font-size:1.5rem}}
- .qrwrap{display:flex;justify-content:center;margin:12px 0}.qrwrap canvas{max-width:100%;height:auto} </style></head><body><main><header><div><div class="brand">◉ SmartAttend</div><div class="sub">UNIVEN-inspired attendance register · Offline demonstration</div></div><div id="who"></div></header><div id="app"></div></main><script type="module" src="/src/main.js"></script></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SmartAttend | Attendance Register Demo</title>
+
+  <style>
+    :root {
+      font-family: system-ui, Arial, sans-serif;
+      background: #f2f6fb;
+      color: #152a47;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1100px; margin: auto; padding: 24px; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .brand { font-size: 1.6rem; font-weight: 800; color: #1455a1; }
+    .sub { color: #60738d; font-size: .9rem; }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 18px #183d6a14;
+      margin-bottom: 18px;
+    }
+
+    h2 { margin-top: 0; }
+
+    input, select, button {
+      font: inherit;
+      border-radius: 8px;
+      padding: 11px;
+      border: 1px solid #a9bbd1;
+    }
+
+    input, select { width: 100%; margin: 5px 0 14px; }
+
+    button {
+      background: #1455a1;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:hover { background: #0b3e7c; }
+    button.secondary { background: #e6eff9; color: #174578; }
+    button.danger { background: #a92c38; }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #65a7ec;
+    }
+
+    label { font-weight: 600; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat { background: #edf5ff; padding: 15px; border-radius: 12px; }
+    .stat strong { font-size: 1.7rem; display: block; }
+
+    .code {
+      font-size: 2rem;
+      letter-spacing: .15em;
+      font-weight: 800;
+      text-align: center;
+      padding: 18px;
+      border: 2px dashed #7aa4d7;
+      border-radius: 12px;
+      background: #f3f8ff;
+    }
+
+    .muted { color: #60738d; }
+
+    .error {
+      background: #ffe8e9;
+      color: #92252d;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .success {
+      background: #e4f8ec;
+      color: #14653b;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+
+    th, td {
+      text-align: left;
+      border-bottom: 1px solid #e4eaf1;
+      padding: 10px;
+    }
+
+    .scroll { overflow-x: auto; }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      background: #e4f4e9;
+      color: #146b3b;
+      border-radius: 30px;
+    }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tabs button { flex: 1; }
+    .small { font-size: .84rem; }
+    .hide { display: none; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row button { margin-bottom: 10px; }
+
+    @media(max-width:650px) {
+      .grid, .stats { grid-template-columns: 1fr; }
+      main { padding: 12px; }
+      .card { padding: 16px; }
+      .code { font-size: 1.5rem; }
+    }
+
+    .qrwrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .qrwrap canvas {
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="brand">◉ SmartAttend</div>
+        <div class="sub">
+          UNIVEN-inspired attendance register · Offline demonstration
+        </div>
+      </div>
+      <div id="who"></div>
+    </header>
+
+    <div id="app"></div>
+  </main>
+
+  <!-- Corrected JavaScript path -->
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
