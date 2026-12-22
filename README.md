@@ -1,69 +1,58 @@
-# SmartAttend QR Attendance Register (prototype)
+# SmartAttend + Task Management
 
-SmartAttend is a demonstration attendance register for UNIVEN-style lectures. Lecturers generate **time-limited QR codes** and students scan them using a phone camera. The app includes dummy lecturer/student access, attendance history, a lecturer dashboard, a 75% attendance threshold indicator, and CSV reports.
+A responsive Flask web app combining private to-do lists with role-based university attendance management. Designed as a prototype for UNIVEN; not an official UNIVEN service.
 
-> **Important:** This is a local-browser prototype, **not a production attendance system**. Demo credentials are embedded in the source, and records are stored in `localStorage`. It is not secure against impersonation or tampering and does **not sync between devices**. Do not use real student data.
-
-## Technology
-- Vite + vanilla JavaScript
-- [`qrcode`](https://www.npmjs.com/package/qrcode) for QR generation
-- [`html5-qrcode`](https://www.npmjs.com/package/html5-qrcode) for camera scanning
-- Browser `localStorage` for simulated attendance records
-
-## Requirements
-- Node.js 20+ and npm
-- Chrome or Edge, with camera permission for scanning
-- HTTPS deployment or `localhost` for camera access
+## Stack
+Python / Flask, SQLAlchemy, PostgreSQL in production (SQLite locally), Flask-Login, Flask-WTF CSRF, Werkzeug password hashing, server-generated QR codes, plain HTML/CSS. Suggested hosting: Render web service + managed PostgreSQL.
 
 ## Run locally
+1. Install Python 3.11+.
+2. `python -m venv .venv` and activate it.
+3. `pip install -r requirements.txt`
+4. Copy `.env.example` to `.env` and set a strong `SECRET_KEY`. Load these environment variables in your shell (Flask does not auto-load `.env` without python-dotenv).
+5. `python app.py` then open `http://127.0.0.1:5000`.
+
+For a quick local-only test you can omit the env file, but never use the built-in development secret in production.
+
+## Create the first admin
+After creating an account through `/signup`, run this from the project folder:
+
 ```bash
-npm install
-npm run dev
+python -c "from app import app,db,User; from sqlalchemy import select; app.app_context().push(); u=db.session.scalar(select(User).where(User.email=='YOUR_EMAIL')); u.role='admin'; db.session.commit()"
 ```
-Open the URL shown in the terminal (normally `http://localhost:5173`).
 
-## Dummy accounts
-| Role | Email | Password |
-| --- | --- | --- |
-| Lecturer | lecturer@demo.test | Lecturer123! |
-| Student 1 | student1@demo.test | Student123! |
-| Student 2 | student2@demo.test | Student123! |
-| Student 3 | student3@demo.test | Student123! |
+Replace YOUR_EMAIL with your registered email. This command requires the same DATABASE_URL as the running app. In production run it in the service environment securely. Never offer public administrator self-registration.
 
-One-click demo login buttons are also provided. **These are demonstration identities, not secure authentication.**
+## Role workflow
+1. Sign up users; all new accounts are students.
+2. Admin assigns lecturer role, creates modules and enrolls students.
+3. Lecturer creates a 1-15 minute session and displays its QR code.
+4. Enrolled student scans using their phone's native camera, logs in if needed, and confirms attendance.
+5. Lecturer refreshes the session page to see check-ins or downloads CSV from the dashboard.
+6. Students see attendance percentages under Attendance. The low-attendance threshold is configurable with `ATTENDANCE_THRESHOLD` (default 75).
 
-## Test the QR workflow
-1. Log in as Lecturer, select a module and choose a 2, 5 or 10 minute expiry.
-2. Click **Generate attendance code**. A QR image appears.
-3. Log out and sign in as Student 1 **in the same browser profile**.
-4. Click **Start camera**, grant camera permission and scan the QR image displayed on a second screen or printed sheet.
-5. View the confirmation and attendance history. Log in as Lecturer to view reports and export CSV.
-6. Repeat the scan to confirm duplicate rejection; scan an expired QR to confirm rejection.
+Every account can create, rename, and delete private lists; add, edit, complete, reopen, and delete items. The dashboard shows open item counts. List deletion requires confirmation.
 
-**Single-device limitation:** Since the data is stored only in one browser profile, a QR displayed on a lecturer's computer will **not** register on a student's separate phone. To demonstrate scanning with the same stored data, use a second screen or a printed QR and scan it using the original device's camera. This is a deliberate prototype limitation, not a complete university deployment.
+## Deploy to Render
+1. Push this folder to GitHub (exclude `.env`, SQLite databases, and `instance/`).
+2. Create a managed PostgreSQL database on Render and copy its internal connection string.
+3. Create a Python web service linked to your repo. Build command: `pip install -r requirements.txt`; start command: `gunicorn app:app`.
+4. Set `DATABASE_URL`, a long random `SECRET_KEY`, `COOKIE_SECURE=1`, and optionally `ATTENDANCE_THRESHOLD=75` in Render environment settings.
+5. Confirm the HTTPS URL works from another browser, and provision an admin using the secure console.
+6. Create a dedicated judge test account and a list with both open and completed items. Provide credentials privately to judges.
 
-## Build and deploy
-```bash
-npm run build
-npm run preview
-```
-Push this folder to GitHub, then import the repository into [Vercel](https://vercel.com/new). Set framework to **Vite**, build command `npm run build`, output folder `dist`. Vercel supplies HTTPS for camera permissions. Deployment **does not** remove the single-browser data limitation.
+## Security and known limitations
+- Passwords are hashed; write operations use CSRF protection; user-owned task data is checked server-side; sessions are signed and persistent; QR check-ins require authentication and enrollment.
+- The QR remains valid for the whole short session rather than rotating continuously; screenshots can be shared. This is not proof of physical presence.
+- No rate limiting, password reset, email verification, account recovery, automated tests, migration system, or automated live updates yet. Add these before institutional deployment.
+- Session timestamps are UTC. Lecturer dashboard uses manual refresh.
+- Attendance alerts are threshold-based rules, not trained AI. No predictive AI model is claimed.
+- Database tables are created on startup for this prototype; production schema changes should use Alembic migrations.
+- Student data protection, POPIA compliance review, and institutional approval are required before using real university records.
+- This repository does not include a deployed URL, GitHub link, or seeded test account. Those must be created for challenge submission.
 
-## File structure
-- `index.html`: app shell and styling
-- `src/main.js`: role-based screens, QR generation/scanning, local attendance, analytics and CSV
-- `package.json`: dependencies and scripts
-
-## Known limitations and next steps
-- Replace dummy passwords and one-click access with **Supabase Auth** or another real authentication provider.
-- Store sessions and attendance in a shared PostgreSQL database with role-based authorization and row-level security. Server must validate QR tokens, expiration and one attendance per student per session; never trust browser timestamps.
-- Require module enrollment and restrict lecturers to their own sessions.
-- Add real-time updates, lecturer corrections, audit logs, student consent/privacy controls, and anti-sharing verification.
-- Use POPIA-compliant processes before processing real UNIVEN student records.
-- Current threshold flag is rules-based; no AI integration yet.
-
-## Challenge submission
-- [ ] GitHub repository link
-- [ ] Live HTTPS URL
-- [x] README
-- [x] Dummy accounts (prototype only)
+## Challenge submission checklist
+- [ ] Public HTTPS URL verified
+- [ ] GitHub repository URL
+- [x] README with stack, setup, hosting guidance, limitations
+- [ ] Judge test account with open and done tasks
