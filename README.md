@@ -1,69 +1,37 @@
-# SmartAttend QR Attendance Register (prototype)
+# SmartAttend | Connected QR Attendance Prototype
 
-SmartAttend is a demonstration attendance register for UNIVEN-style lectures. Lecturers generate **time-limited QR codes** and students scan them using a phone camera. The app includes dummy lecturer/student access, attendance history, a lecturer dashboard, a 75% attendance threshold indicator, and CSV reports.
+A browser-based attendance demonstration with **Supabase Auth and PostgreSQL**, lecturer QR generation, student phone camera scanning, duplicate/expiry checks on the database server, and lecturer CSV reporting. Uses only synthetic demo accounts and modules.
 
-> **Important:** This is a local-browser prototype, **not a production attendance system**. Demo credentials are embedded in the source, and records are stored in `localStorage`. It is not secure against impersonation or tampering and does **not sync between devices**. Do not use real student data.
+## Setup (no local software installation required)
+1. Use the **existing Supabase project** containing `profiles`, `modules`, `lecture_sessions`, `attendance`, and `enrollments`, and the earlier `create_attendance_session` and `register_attendance` functions. Ensure the four Supabase Auth users and nine demo enrolments already exist.
+2. In Supabase **SQL Editor**, run `supabase/finish_setup.sql` once. This adds the lecturer report function.
+3. Upload `index.html`, `package.json`, `README.md`, `.gitignore`, `src/main.js`, `src/style.css` and `supabase/finish_setup.sql` to the existing GitHub repository. Preserve `src/` directory. Remove obsolete root `main.js` if present.
+4. In **Vercel → SmartAttend → Settings → Environment Variables**, set Production variables `VITE_SUPABASE_URL` (Supabase project URL) and `VITE_SUPABASE_ANON_KEY` (Supabase **publishable** key). Do not use secret/service-role keys.
+5. In Vercel Build Settings use **Vite**, `npm run build`, output `dist`, and root folder containing `package.json`. Deploy the newest GitHub commit.
+6. In Supabase Authentication URL configuration, set the site URL to your Vercel HTTPS address.
 
-## Technology
-- Vite + vanilla JavaScript
-- [`qrcode`](https://www.npmjs.com/package/qrcode) for QR generation
-- [`html5-qrcode`](https://www.npmjs.com/package/html5-qrcode) for camera scanning
-- Browser `localStorage` for simulated attendance records
+## Demo accounts
+- Lecturer: `lecturer@demo.test`
+- Students: `student1@demo.test`, `student2@demo.test`, `student3@demo.test`
+- Sign in with the passwords configured in **Supabase Authentication**. Passwords are **not** hardcoded in the app.
 
-## Requirements
-- Node.js 20+ and npm
-- Chrome or Edge, with camera permission for scanning
-- HTTPS deployment or `localhost` for camera access
+## Test across devices
+1. On laptop, sign in as lecturer. Generate a QR for CSC101 (2, 5, or 10 minutes).
+2. On phone, open the same live HTTPS website and sign in as student1.
+3. Tap **Start camera**, allow access, and scan the QR displayed on the laptop.
+4. Confirm success; on laptop click **Refresh attendance**. Try rescanning to test duplicate rejection.
+5. Wait for expiry and retry an old QR to test expiration rejection.
 
-## Run locally
-```bash
-npm install
-npm run dev
-```
-Open the URL shown in the terminal (normally `http://localhost:5173`).
+## Important limitations
+- Prototype only. Do not use real student data or deploy as an official UNIVEN service without institutional approval and a security review.
+- The QR token can be shared; authenticated scanning does not prove physical presence.
+- Lecturer dashboard uses manual Refresh rather than realtime subscriptions.
+- The earlier Supabase schema and policies must exist. This project does not automatically provision them.
+- Use Supabase Auth demo users, not one-click bypasses. If your demo account emails have not been confirmed, confirm them in Supabase Auth.
+- Run authorization tests for student-to-student isolation, lecturer module restrictions, and API access before any wider use.
 
-## Dummy accounts
-| Role | Email | Password |
-| --- | --- | --- |
-| Lecturer | lecturer@demo.test | Lecturer123! |
-| Student 1 | student1@demo.test | Student123! |
-| Student 2 | student2@demo.test | Student123! |
-| Student 3 | student3@demo.test | Student123! |
+## Local development (optional)
+`npm install && npm run dev`. Vercel performs this build in the cloud, so local installation is not necessary.
 
-One-click demo login buttons are also provided. **These are demonstration identities, not secure authentication.**
-
-## Test the QR workflow
-1. Log in as Lecturer, select a module and choose a 2, 5 or 10 minute expiry.
-2. Click **Generate attendance code**. A QR image appears.
-3. Log out and sign in as Student 1 **in the same browser profile**.
-4. Click **Start camera**, grant camera permission and scan the QR image displayed on a second screen or printed sheet.
-5. View the confirmation and attendance history. Log in as Lecturer to view reports and export CSV.
-6. Repeat the scan to confirm duplicate rejection; scan an expired QR to confirm rejection.
-
-**Single-device limitation:** Since the data is stored only in one browser profile, a QR displayed on a lecturer's computer will **not** register on a student's separate phone. To demonstrate scanning with the same stored data, use a second screen or a printed QR and scan it using the original device's camera. This is a deliberate prototype limitation, not a complete university deployment.
-
-## Build and deploy
-```bash
-npm run build
-npm run preview
-```
-Push this folder to GitHub, then import the repository into [Vercel](https://vercel.com/new). Set framework to **Vite**, build command `npm run build`, output folder `dist`. Vercel supplies HTTPS for camera permissions. Deployment **does not** remove the single-browser data limitation.
-
-## File structure
-- `index.html`: app shell and styling
-- `src/main.js`: role-based screens, QR generation/scanning, local attendance, analytics and CSV
-- `package.json`: dependencies and scripts
-
-## Known limitations and next steps
-- Replace dummy passwords and one-click access with **Supabase Auth** or another real authentication provider.
-- Store sessions and attendance in a shared PostgreSQL database with role-based authorization and row-level security. Server must validate QR tokens, expiration and one attendance per student per session; never trust browser timestamps.
-- Require module enrollment and restrict lecturers to their own sessions.
-- Add real-time updates, lecturer corrections, audit logs, student consent/privacy controls, and anti-sharing verification.
-- Use POPIA-compliant processes before processing real UNIVEN student records.
-- Current threshold flag is rules-based; no AI integration yet.
-
-## Challenge submission
-- [ ] GitHub repository link
-- [ ] Live HTTPS URL
-- [x] README
-- [x] Dummy accounts (prototype only)
+## Visual attribution
+No generated imagery is included; QR codes are generated from session data at runtime.

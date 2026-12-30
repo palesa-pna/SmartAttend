@@ -1,1 +1,1 @@
-{"name":"smartattend-qr-demo","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview"},"dependencies":{"html5-qrcode":"^2.3.8","qrcode":"^1.5.4"},"devDependencies":{"vite":"^6.1.0"}}
+{"name":"smartattend-connected","version":"2.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview"},"dependencies":{"@supabase/supabase-js":"^2.49.0","html5-qrcode":"^2.3.8","qrcode":"^1.5.4"},"devDependencies":{"vite":"^6.1.0"}}
