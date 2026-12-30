@@ -38,7 +38,7 @@ export default {
     try{
      const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),9000);
      let response;
-     try{response=await fetch('https://openrouter.ai/api/v1/responses',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','Authorization':`Bearer ${openrouterKey}`},body:JSON.stringify({model,input:prompt,max_output_tokens:350})});}finally{clearTimeout(timer)}
+     try{response=await fetch('https://openrouter.ai/api/v1/responses',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','Authorization':`Bearer ${openrouterKey}`},body:JSON.stringify({model,input:prompt,max_output_tokens:1000})});}finally{clearTimeout(timer)}
      lastStatus=response.status;
      const result=await response.json();
      if(response.ok){const text=(result.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text||'').join('\n').trim();if(text)return json({summary:text,mode:'openrouter'});break}
