@@ -176,7 +176,7 @@ Never commit `.env.local`, passwords, service-role keys or AI API keys to GitHub
 - Do not process real student records without institutional approval, a security review and appropriate **POPIA** compliance measures.
 - The reconstructed SQL scripts should be tested in a fresh project before claiming the setup is fully reproducible.
 
-## *Link To The Demonstration Video
+## Link To The Demonstration Video
 https://canva.link/y2zwdw1peepnb1r
 
 ## Project status
