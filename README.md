@@ -176,14 +176,8 @@ Never commit `.env.local`, passwords, service-role keys or AI API keys to GitHub
 - Do not process real student records without institutional approval, a security review and appropriate **POPIA** compliance measures.
 - The reconstructed SQL scripts should be tested in a fresh project before claiming the setup is fully reproducible.
 
-## Submission checklist
-
-- [ ] Live production HTTPS URL opens the latest working deployment
-- [ ] GitHub repository link is accessible to judges
-- [ ] README includes stack, setup, deployment and known limitations
-- [ ] Demo lecturer and student accounts work; credentials shared securely with judges
-- [ ] SQL scripts are committed under `supabase/` and tested in a fresh project
-- [ ] End-to-end laptop QR → phone scan → lecturer attendance report demonstrated
+## *Link To The Demonstration Video
+https://canva.link/y2zwdw1peepnb1r
 
 ## Project status
 
